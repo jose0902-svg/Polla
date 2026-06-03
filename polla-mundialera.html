@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>La Polla Mundialera 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#020617;color:white;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+input,button,textarea{font-family:'Inter',sans-serif}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect} = React;
+
+// ── CREDENCIALES (ofuscadas) ────────────────────────────────────────────
+const _PINS = JSON.parse(atob("eyIxIjoiMTIzNCIsIjIiOiIyMzQ1IiwiMyI6IjM0NTYiLCI0IjoiNDU2NyIsIjUiOiI1Njc4IiwiNiI6IjY3ODkiLCI3IjoiNzg5MCIsIjgiOiI4OTAxIiwiOSI6IjkwMTIiLCIxMCI6IjAxMjMiLCIxMSI6IjEzNTciLCIxMiI6IjI0NjgifQ=="));
+const _ADM  = atob("bXVuZGlhbDIwMjY=");
+
+// ── CONFIG ─────────────────────────────────────────────────────────────
+const CUOTA=10000, POZO=120000;
+const PTS={exacto:5,ganador:3,clasificado:4,campeon:20};
+
+const PARTS=[
+  {id:1,nombre:"José Cuevas",apodo:"Stuart"},
+  {id:2,nombre:"Camilo Guevara",apodo:"UwU"},
+  {id:3,nombre:"Claudio Rojas",apodo:"El X"},
+  {id:4,nombre:"Roberto Palma",apodo:"Palmer"},
+  {id:5,nombre:"Bastián Ravillet",apodo:"Basti"},
+  {id:6,nombre:"Enzo Casali",apodo:"69"},
+  {id:7,nombre:"Felipe Arancibia",apodo:"Pelao"},
+  {id:8,nombre:"Ignacio Daneri",apodo:"Nato"},
+  {id:9,nombre:"Juan Martínez",apodo:"Juney"},
+  {id:10,nombre:"Benjamín Rojas",apodo:"Benja"},
+  {id:11,nombre:"Javier Morales",apodo:"Chino"},
+  {id:12,nombre:"Moisés Olivares",apodo:"Moi"},
+];
+
+const PAISES={
+  "México":{f:"🇲🇽",m:0,s:1,t:1,p:17,r:11,fc:83,j:"Hirving Lozano"},
+  "Sudáfrica":{f:"🇿🇦",m:0,s:0,t:0,p:3,r:61,fc:66,j:"Percy Tau"},
+  "Corea del Sur":{f:"🇰🇷",m:0,s:0,t:0,p:11,r:23,fc:76,j:"Son Heung-min"},
+  "Chequia":{f:"🇨🇿",m:0,s:2,t:0,p:9,r:37,fc:77,j:"Tomáš Souček"},
+  "Canadá":{f:"🇨🇦",m:0,s:0,t:0,p:2,r:41,fc:74,j:"Alphonso Davies"},
+  "Bosnia":{f:"🇧🇦",m:0,s:0,t:0,p:1,r:63,fc:73,j:"Edin Džeko"},
+  "Qatar":{f:"🇶🇦",m:0,s:0,t:0,p:2,r:58,fc:71,j:"Akram Afif"},
+  "Suiza":{f:"🇨🇭",m:0,s:0,t:1,p:12,r:20,fc:77,j:"Granit Xhaka"},
+  "Brasil":{f:"🇧🇷",m:5,s:2,t:2,p:22,r:5,fc:88,j:"Vinícius Jr."},
+  "Marruecos":{f:"🇲🇦",m:0,s:0,t:0,p:7,r:14,fc:77,j:"Achraf Hakimi"},
+  "Haití":{f:"🇭🇹",m:0,s:0,t:0,p:1,r:92,fc:62,j:"Duckens Nazon"},
+  "Escocia":{f:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",m:0,s:0,t:0,p:8,r:37,fc:74,j:"Scott McTominay"},
+  "EEUU":{f:"🇺🇸",m:0,s:0,t:1,p:11,r:16,fc:78,j:"Christian Pulisic"},
+  "Paraguay":{f:"🇵🇾",m:0,s:0,t:0,p:9,r:65,fc:73,j:"Miguel Almirón"},
+  "Australia":{f:"🇦🇺",m:0,s:0,t:0,p:6,r:24,fc:76,j:"Mathew Ryan"},
+  "Turquía":{f:"🇹🇷",m:0,s:0,t:1,p:2,r:29,fc:77,j:"Hakan Çalhanoğlu"},
+  "Alemania":{f:"🇩🇪",m:4,s:4,t:4,p:20,r:12,fc:84,j:"Jamal Musiala"},
+  "Curazao":{f:"🇨🇼",m:0,s:0,t:0,p:1,r:80,fc:64,j:"Cuco Martina"},
+  "Costa de Marfil":{f:"🇨🇮",m:0,s:0,t:0,p:4,r:47,fc:76,j:"Sébastien Haller"},
+  "Ecuador":{f:"🇪🇨",m:0,s:0,t:0,p:4,r:44,fc:75,j:"Moisés Caicedo"},
+  "Países Bajos":{f:"🇳🇱",m:0,s:3,t:1,p:11,r:7,fc:85,j:"Virgil van Dijk"},
+  "Japón":{f:"🇯🇵",m:0,s:0,t:0,p:8,r:15,fc:76,j:"Takefusa Kubo"},
+  "Túnez":{f:"🇹🇳",m:0,s:0,t:0,p:6,r:30,fc:73,j:"Youssef Msakni"},
+  "Suecia":{f:"🇸🇪",m:0,s:1,t:2,p:12,r:25,fc:77,j:"Viktor Gyökeres"},
+  "España":{f:"🇪🇸",m:1,s:0,t:0,p:16,r:3,fc:87,j:"Pedri"},
+  "Cabo Verde":{f:"🇨🇻",m:0,s:0,t:0,p:1,r:71,fc:67,j:"Garry Rodrigues"},
+  "Arabia Saudita":{f:"🇸🇦",m:0,s:0,t:0,p:6,r:56,fc:72,j:"Salem Al-Dawsari"},
+  "Uruguay":{f:"🇺🇾",m:2,s:0,t:2,p:14,r:17,fc:82,j:"Darwin Núñez"},
+  "Bélgica":{f:"🇧🇪",m:0,s:0,t:1,p:14,r:4,fc:84,j:"Kevin De Bruyne"},
+  "Egipto":{f:"🇪🇬",m:0,s:0,t:0,p:3,r:33,fc:74,j:"Mohamed Salah"},
+  "Irán":{f:"🇮🇷",m:0,s:0,t:0,p:6,r:22,fc:73,j:"Mehdi Taremi"},
+  "Nueva Zelanda":{f:"🇳🇿",m:0,s:0,t:0,p:3,r:96,fc:65,j:"Chris Wood"},
+  "Francia":{f:"🇫🇷",m:2,s:1,t:2,p:16,r:2,fc:88,j:"Kylian Mbappé"},
+  "Senegal":{f:"🇸🇳",m:0,s:0,t:0,p:4,r:19,fc:77,j:"Sadio Mané"},
+  "Iraq":{f:"🇮🇶",m:0,s:0,t:0,p:1,r:55,fc:66,j:"Amjed Attwan"},
+  "Noruega":{f:"🇳🇴",m:0,s:0,t:0,p:3,r:27,fc:78,j:"Erling Haaland"},
+  "Argentina":{f:"🇦🇷",m:3,s:3,t:0,p:18,r:1,fc:90,j:"Lionel Messi"},
+  "Algeria":{f:"🇩🇿",m:0,s:0,t:0,p:4,r:34,fc:73,j:"Riyad Mahrez"},
+  "Austria":{f:"🇦🇹",m:0,s:0,t:2,p:7,r:28,fc:76,j:"Marcel Sabitzer"},
+  "Jordania":{f:"🇯🇴",m:0,s:0,t:0,p:1,r:69,fc:65,j:"Yazan Al-Naimat"},
+  "Portugal":{f:"🇵🇹",m:0,s:0,t:1,p:9,r:6,fc:88,j:"Cristiano Ronaldo"},
+  "Congo DR":{f:"🇨🇩",m:0,s:0,t:0,p:2,r:49,fc:69,j:"Chancel Mbemba"},
+  "Uzbekistán":{f:"🇺🇿",m:0,s:0,t:0,p:1,r:64,fc:67,j:"Eldor Shomurodov"},
+  "Colombia":{f:"🇨🇴",m:0,s:0,t:0,p:7,r:9,fc:82,j:"Luis Díaz"},
+  "Inglaterra":{f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",m:1,s:0,t:0,p:16,r:5,fc:85,j:"Jude Bellingham"},
+  "Croacia":{f:"🇭🇷",m:0,s:1,t:1,p:6,r:10,fc:82,j:"Luka Modrić"},
+  "Ghana":{f:"🇬🇭",m:0,s:0,t:0,p:4,r:60,fc:73,j:"Thomas Partey"},
+  "Panamá":{f:"🇵🇦",m:0,s:0,t:0,p:2,r:78,fc:67,j:"Rodolfo Pitti"},
+};
+
+const GRUPOS={
+  A:{e:["México","Sudáfrica","Corea del Sur","Chequia"],p:[
+    {id:"A1",L:"México",V:"Sudáfrica",f:"11 Jun",h:"15:00h"},
+    {id:"A2",L:"Corea del Sur",V:"Chequia",f:"11 Jun",h:"22:00h"},
+    {id:"A3",L:"Chequia",V:"Sudáfrica",f:"18 Jun",h:"11:00h"},
+    {id:"A4",L:"México",V:"Corea del Sur",f:"18 Jun",h:"20:00h"},
+    {id:"A5",L:"México",V:"Chequia",f:"24 Jun",h:"20:00h"},
+    {id:"A6",L:"Corea del Sur",V:"Sudáfrica",f:"24 Jun",h:"20:00h"},
+  ]},
+  B:{e:["Canadá","Bosnia","Qatar","Suiza"],p:[
+    {id:"B1",L:"Canadá",V:"Bosnia",f:"12 Jun",h:"15:00h"},
+    {id:"B2",L:"Qatar",V:"Suiza",f:"13 Jun",h:"15:00h"},
+    {id:"B3",L:"Suiza",V:"Bosnia",f:"18 Jun",h:"15:00h"},
+    {id:"B4",L:"Canadá",V:"Qatar",f:"18 Jun",h:"18:00h"},
+    {id:"B5",L:"Suiza",V:"Canadá",f:"24 Jun",h:"15:00h"},
+    {id:"B6",L:"Bosnia",V:"Qatar",f:"24 Jun",h:"15:00h"},
+  ]},
+  C:{e:["Brasil","Marruecos","Haití","Escocia"],p:[
+    {id:"C1",L:"Brasil",V:"Marruecos",f:"13 Jun",h:"18:00h"},
+    {id:"C2",L:"Haití",V:"Escocia",f:"13 Jun",h:"21:00h"},
+    {id:"C3",L:"Escocia",V:"Marruecos",f:"19 Jun",h:"15:00h"},
+    {id:"C4",L:"Brasil",V:"Haití",f:"19 Jun",h:"21:00h"},
+    {id:"C5",L:"Brasil",V:"Escocia",f:"24 Jun",h:"18:00h"},
+    {id:"C6",L:"Marruecos",V:"Haití",f:"24 Jun",h:"18:00h"},
+  ]},
+  D:{e:["EEUU","Paraguay","Australia","Turquía"],p:[
+    {id:"D1",L:"EEUU",V:"Paraguay",f:"12 Jun",h:"21:00h"},
+    {id:"D2",L:"Australia",V:"Turquía",f:"13 Jun",h:"23:00h"},
+    {id:"D3",L:"EEUU",V:"Australia",f:"19 Jun",h:"15:00h"},
+    {id:"D4",L:"Turquía",V:"Paraguay",f:"19 Jun",h:"23:00h"},
+    {id:"D5",L:"EEUU",V:"Turquía",f:"25 Jun",h:"22:00h"},
+    {id:"D6",L:"Paraguay",V:"Australia",f:"25 Jun",h:"22:00h"},
+  ]},
+  E:{e:["Alemania","Curazao","Costa de Marfil","Ecuador"],p:[
+    {id:"E1",L:"Alemania",V:"Curazao",f:"14 Jun",h:"12:00h"},
+    {id:"E2",L:"Costa de Marfil",V:"Ecuador",f:"14 Jun",h:"18:00h"},
+    {id:"E3",L:"Alemania",V:"Costa de Marfil",f:"20 Jun",h:"15:00h"},
+    {id:"E4",L:"Ecuador",V:"Curazao",f:"20 Jun",h:"19:00h"},
+    {id:"E5",L:"Ecuador",V:"Alemania",f:"25 Jun",h:"15:00h"},
+    {id:"E6",L:"Curazao",V:"Costa de Marfil",f:"25 Jun",h:"15:00h"},
+  ]},
+  F:{e:["Países Bajos","Japón","Túnez","Suecia"],p:[
+    {id:"F1",L:"Países Bajos",V:"Japón",f:"14 Jun",h:"15:00h"},
+    {id:"F2",L:"Túnez",V:"Suecia",f:"14 Jun",h:"22:00h"},
+    {id:"F3",L:"Países Bajos",V:"Suecia",f:"20 Jun",h:"12:00h"},
+    {id:"F4",L:"Túnez",V:"Japón",f:"20 Jun",h:"23:00h"},
+    {id:"F5",L:"Túnez",V:"Países Bajos",f:"25 Jun",h:"18:00h"},
+    {id:"F6",L:"Japón",V:"Suecia",f:"25 Jun",h:"18:00h"},
+  ]},
+  G:{e:["Bélgica","Egipto","Irán","Nueva Zelanda"],p:[
+    {id:"G1",L:"Bélgica",V:"Egipto",f:"15 Jun",h:"14:00h"},
+    {id:"G2",L:"Irán",V:"Nueva Zelanda",f:"15 Jun",h:"20:00h"},
+    {id:"G3",L:"Bélgica",V:"Irán",f:"21 Jun",h:"14:00h"},
+    {id:"G4",L:"Nueva Zelanda",V:"Egipto",f:"21 Jun",h:"20:00h"},
+    {id:"G5",L:"Nueva Zelanda",V:"Bélgica",f:"26 Jun",h:"22:00h"},
+    {id:"G6",L:"Egipto",V:"Irán",f:"26 Jun",h:"22:00h"},
+  ]},
+  H:{e:["España","Cabo Verde","Arabia Saudita","Uruguay"],p:[
+    {id:"H1",L:"España",V:"Cabo Verde",f:"15 Jun",h:"11:00h"},
+    {id:"H2",L:"Arabia Saudita",V:"Uruguay",f:"15 Jun",h:"17:00h"},
+    {id:"H3",L:"España",V:"Arabia Saudita",f:"21 Jun",h:"11:00h"},
+    {id:"H4",L:"Uruguay",V:"Cabo Verde",f:"21 Jun",h:"17:00h"},
+    {id:"H5",L:"Uruguay",V:"España",f:"26 Jun",h:"19:00h"},
+    {id:"H6",L:"Cabo Verde",V:"Arabia Saudita",f:"26 Jun",h:"19:00h"},
+  ]},
+  I:{e:["Francia","Senegal","Iraq","Noruega"],p:[
+    {id:"I1",L:"Francia",V:"Senegal",f:"16 Jun",h:"14:00h"},
+    {id:"I2",L:"Iraq",V:"Noruega",f:"16 Jun",h:"17:00h"},
+    {id:"I3",L:"Francia",V:"Iraq",f:"22 Jun",h:"16:00h"},
+    {id:"I4",L:"Noruega",V:"Senegal",f:"22 Jun",h:"19:00h"},
+    {id:"I5",L:"Noruega",V:"Francia",f:"26 Jun",h:"14:00h"},
+    {id:"I6",L:"Senegal",V:"Iraq",f:"26 Jun",h:"14:00h"},
+  ]},
+  J:{e:["Argentina","Algeria","Austria","Jordania"],p:[
+    {id:"J1",L:"Argentina",V:"Algeria",f:"16 Jun",h:"20:00h"},
+    {id:"J2",L:"Austria",V:"Jordania",f:"16 Jun",h:"23:00h"},
+    {id:"J3",L:"Argentina",V:"Austria",f:"22 Jun",h:"12:00h"},
+    {id:"J4",L:"Jordania",V:"Algeria",f:"22 Jun",h:"22:00h"},
+    {id:"J5",L:"Argentina",V:"Jordania",f:"27 Jun",h:"21:00h"},
+    {id:"J6",L:"Algeria",V:"Austria",f:"27 Jun",h:"21:00h"},
+  ]},
+  K:{e:["Portugal","Congo DR","Uzbekistán","Colombia"],p:[
+    {id:"K1",L:"Portugal",V:"Congo DR",f:"17 Jun",h:"12:00h"},
+    {id:"K2",L:"Uzbekistán",V:"Colombia",f:"17 Jun",h:"22:00h"},
+    {id:"K3",L:"Portugal",V:"Uzbekistán",f:"23 Jun",h:"12:00h"},
+    {id:"K4",L:"Colombia",V:"Congo DR",f:"23 Jun",h:"22:00h"},
+    {id:"K5",L:"Colombia",V:"Portugal",f:"27 Jun",h:"18:30h"},
+    {id:"K6",L:"Congo DR",V:"Uzbekistán",f:"27 Jun",h:"18:30h"},
+  ]},
+  L:{e:["Inglaterra","Croacia","Ghana","Panamá"],p:[
+    {id:"L1",L:"Inglaterra",V:"Croacia",f:"17 Jun",h:"15:00h"},
+    {id:"L2",L:"Ghana",V:"Panamá",f:"17 Jun",h:"18:00h"},
+    {id:"L3",L:"Inglaterra",V:"Ghana",f:"23 Jun",h:"15:00h"},
+    {id:"L4",L:"Panamá",V:"Croacia",f:"23 Jun",h:"18:00h"},
+    {id:"L5",L:"Panamá",V:"Inglaterra",f:"27 Jun",h:"16:00h"},
+    {id:"L6",L:"Croacia",V:"Ghana",f:"27 Jun",h:"16:00h"},
+  ]},
+};
+
+const R32=[
+  {id:"M73",s1:{t:"2",g:"A"},s2:{t:"2",g:"B"},f:"28 Jun",h:"15:00h"},
+  {id:"M74",s1:{t:"1",g:"E"},s2:{t:"3",gs:"ABCDF"},f:"29 Jun",h:"15:30h"},
+  {id:"M75",s1:{t:"1",g:"F"},s2:{t:"2",g:"C"},f:"29 Jun",h:"20:00h"},
+  {id:"M76",s1:{t:"1",g:"C"},s2:{t:"2",g:"F"},f:"29 Jun",h:"12:00h"},
+  {id:"M77",s1:{t:"1",g:"I"},s2:{t:"3",gs:"CDFGH"},f:"30 Jun",h:"16:00h"},
+  {id:"M78",s1:{t:"2",g:"E"},s2:{t:"2",g:"I"},f:"30 Jun",h:"12:00h"},
+  {id:"M79",s1:{t:"1",g:"A"},s2:{t:"3",gs:"CEFHI"},f:"30 Jun",h:"20:00h"},
+  {id:"M80",s1:{t:"1",g:"L"},s2:{t:"3",gs:"EHIJK"},f:"1 Jul",h:"12:00h"},
+  {id:"M81",s1:{t:"1",g:"D"},s2:{t:"3",gs:"BEFIJ"},f:"1 Jul",h:"19:00h"},
+  {id:"M82",s1:{t:"1",g:"G"},s2:{t:"3",gs:"AEHIJ"},f:"1 Jul",h:"15:00h"},
+  {id:"M83",s1:{t:"2",g:"K"},s2:{t:"2",g:"L"},f:"2 Jul",h:"18:00h"},
+  {id:"M84",s1:{t:"1",g:"H"},s2:{t:"2",g:"J"},f:"2 Jul",h:"14:00h"},
+  {id:"M85",s1:{t:"1",g:"B"},s2:{t:"3",gs:"DEIJL"},f:"2 Jul",h:"22:00h"},
+  {id:"M86",s1:{t:"1",g:"J"},s2:{t:"2",g:"H"},f:"3 Jul",h:"17:00h"},
+  {id:"M87",s1:{t:"1",g:"K"},s2:{t:"3",gs:"DEIJL"},f:"3 Jul",h:"21:30h"},
+  {id:"M88",s1:{t:"2",g:"D"},s2:{t:"2",g:"G"},f:"3 Jul",h:"13:00h"},
+];
+
+// ── STORAGE ─────────────────────────────────────────────────────────────
+function lsGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.error(e);}}
+function saveApuesta(id,datos){
+  const all=lsGet("polla_ap")||{};
+  all[id]=datos;
+  lsSet("polla_ap",all);
+  return all;
+}
+function loadApuestas(){
+  const raw=lsGet("polla_ap")||{};
+  const out={};
+  Object.entries(raw).forEach(([k,v])=>{out[Number(k)]=v;});
+  return out;
+}
+
+// ── CÁLCULOS ─────────────────────────────────────────────────────────────
+function standings(gKey,rp){
+  const eq=GRUPOS[gKey].e;
+  const t=Object.fromEntries(eq.map(e=>[e,{pts:0,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,dg:0}]));
+  GRUPOS[gKey].p.forEach(p=>{
+    const r=rp[p.id];
+    if(!r||r.L===""||r.V===""||r.L===undefined)return;
+    const gl=Number(r.L),gv=Number(r.V);
+    t[p.L].pj++;t[p.V].pj++;
+    t[p.L].gf+=gl;t[p.L].gc+=gv;t[p.L].dg+=gl-gv;
+    t[p.V].gf+=gv;t[p.V].gc+=gl;t[p.V].dg+=gv-gl;
+    if(gl>gv){t[p.L].pg++;t[p.L].pts+=3;t[p.V].pp++;}
+    else if(gl<gv){t[p.V].pg++;t[p.V].pts+=3;t[p.L].pp++;}
+    else{t[p.L].pe++;t[p.L].pts++;t[p.V].pe++;t[p.V].pts++;}
+  });
+  return Object.entries(t).map(([e,s])=>({e,...s})).sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf);
+}
+function allStandings(rp){const o={};Object.keys(GRUPOS).forEach(g=>{o[g]=standings(g,rp);});return o;}
+function mejoresTerceros(st){
+  const done=Object.keys(GRUPOS).every(g=>st[g]&&st[g].every(s=>s.pj===3));
+  if(!done)return[];
+  return Object.entries(st).map(([g,s])=>s[2]?{...s[2],g}:null).filter(Boolean)
+    .sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf).slice(0,8).map(x=>x.e);
+}
+function resolveSlot(s,st,mt){
+  if(s.t==="1"){const x=st[s.g];return x&&x[0]?.pj>0?x[0].e:null;}
+  if(s.t==="2"){const x=st[s.g];return x&&x[1]?.pj>0?x[1].e:null;}
+  if(s.t==="3"){
+    if(!mt.length)return null;
+    const f=s.gs.split("");
+    const c=mt.filter(e=>{const g=Object.keys(GRUPOS).find(k=>GRUPOS[k].e.includes(e));return g&&f.includes(g);});
+    return c[0]||null;
+  }
+  return null;
+}
+function puntosPartido(ap,res){
+  if(!ap||!res||ap.L===""||ap.V===""||res.L===""||res.V==="")return 0;
+  const gR=res.L>res.V?"L":res.V>res.L?"V":"E";
+  const gA=ap.L>ap.V?"L":ap.V>ap.L?"V":"E";
+  if(Number(res.L)===Number(ap.L)&&Number(res.V)===Number(ap.V))return PTS.exacto;
+  if(gR===gA)return PTS.ganador;
+  return 0;
+}
+function clasificadosAuto(rp){
+  const st=allStandings(rp); const cl=[];
+  Object.values(st).forEach(s=>{if(s[0]?.pj>0)cl.push(s[0].e);if(s[1]?.pj>0)cl.push(s[1].e);});
+  mejoresTerceros(st).forEach(e=>cl.push(e));
+  return cl;
+}
+function ranking(apuestas,resultados){
+  const clR=clasificadosAuto(resultados.p||{});
+  return PARTS.map(p=>{
+    let pts=0;const pa=apuestas[p.id]||{};
+    Object.entries(resultados.p||{}).forEach(([k,r])=>{pts+=puntosPartido(pa.p?.[k],r);});
+    const clA=clasificadosAuto(pa.p||{});
+    clR.forEach(e=>{if(clA.includes(e))pts+=PTS.clasificado;});
+    if(resultados.c&&pa.c===resultados.c)pts+=PTS.campeon;
+    return {...p,pts};
+  }).sort((a,b)=>b.pts-a.pts);
+}
+
+// ── COMPONENTES ────────────────────────────────────────────────────────
+const F=({n,sz=20})=><span style={{fontSize:sz,lineHeight:1}}>{PAISES[n]?.f||"🏳️"}</span>;
+const BB=(s)=>({fontFamily:"'Bebas Neue',cursive",...s});
+const card=(extra={})=>({background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.1)",borderRadius:16,padding:14,...extra});
+const pill=(bg,c,b)=>({background:bg,color:c,border:`1px solid ${b}`,fontSize:11,padding:"2px 8px",borderRadius:999,fontFamily:"monospace",display:"inline-block"});
+const btn=(bg,c,extra={})=>({background:bg,color:c,border:"none",borderRadius:10,padding:"10px 0",fontWeight:700,fontSize:13,cursor:"pointer",width:"100%",...extra});
+
+function CountryModal({n,onClose}){
+  const p=PAISES[n];if(!p)return null;
+  const rc=p.fc>=88?"#fbbf24":p.fc>=84?"#4ade80":p.fc>=79?"#60a5fa":"rgba(255,255,255,.5)";
+  return(
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:100,background:"rgba(0,0,0,.75)",display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"0 12px 12px"}}>
+      <div onClick={e=>e.stopPropagation()} style={{...card(),width:"100%",maxWidth:400}}>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:14}}>
+          <span style={{fontSize:48}}>{p.f}</span>
+          <div><div style={BB({fontSize:22,color:"white"})}>{n}</div><div style={{color:"rgba(255,255,255,.4)",fontSize:12}}>{Object.keys(GRUPOS).find(g=>GRUPOS[g].e.includes(n))?"Grupo "+Object.keys(GRUPOS).find(g=>GRUPOS[g].e.includes(n)):""}</div></div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
+          {[["FIFA Ranking","#"+p.r],["Participaciones",p.p],["🏆 Mundiales",p.m],["🥈 Subcampeón",p.s]].map(([l,v])=>(
+            <div key={l} style={{background:"rgba(255,255,255,.05)",borderRadius:10,padding:"8px 10px"}}>
+              <div style={{color:"rgba(255,255,255,.4)",fontSize:10,marginBottom:2}}>{l}</div>
+              <div style={{color:"white",fontWeight:700}}>{v}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{background:"rgba(255,255,255,.05)",borderRadius:10,padding:"10px 12px",marginBottom:12}}>
+          <div style={{color:"rgba(255,255,255,.4)",fontSize:10,marginBottom:4}}>🎮 Mejor jugador FC26</div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span style={{color:"white",fontWeight:600,fontSize:13}}>{p.j}</span>
+            <span style={BB({fontSize:22,color:rc})}>{p.fc}</span>
+          </div>
+        </div>
+        <button onClick={onClose} style={{...btn("rgba(255,255,255,.08)","rgba(255,255,255,.5)")}}>Cerrar</button>
+      </div>
+    </div>
+  );
+}
+
+function Tabla({gKey,rp,ap2}){
+  const hayRes=GRUPOS[gKey].p.some(p=>{const r=rp[p.id];return r&&r.L!==""&&r.L!==undefined;});
+  const src=hayRes?rp:(ap2||{});
+  const esProy=!hayRes&&Object.keys(ap2||{}).length>0;
+  const st=standings(gKey,src);
+  return(
+    <div>
+      {esProy&&<p style={{color:"rgba(255,255,255,.25)",fontSize:11,fontStyle:"italic",marginBottom:4}}>★ proyección según tu apuesta</p>}
+      {hayRes&&<p style={{color:"rgba(74,222,128,.6)",fontSize:11,marginBottom:4}}>● resultados reales</p>}
+      <table style={{width:"100%",fontSize:11,borderCollapse:"collapse"}}>
+        <thead><tr style={{color:"rgba(255,255,255,.25)",textTransform:"uppercase",fontSize:10}}>
+          <th style={{textAlign:"left",padding:"2px 4px 2px 0",width:16}}>#</th>
+          <th style={{textAlign:"left",padding:2}}>Equipo</th>
+          {["PJ","G","E","P","DG","Pts"].map(h=><th key={h} style={{textAlign:"center",padding:2,width:h==="Pts"?26:20,fontWeight:h==="Pts"?700:400,color:h==="Pts"?"rgba(255,255,255,.4)":"inherit"}}>{h}</th>)}
+        </tr></thead>
+        <tbody>
+          {st.map((s,i)=>(
+            <tr key={s.e} style={{borderTop:"1px solid rgba(255,255,255,.05)",color:i<2?"white":"rgba(255,255,255,.4)"}}>
+              <td style={{padding:"5px 4px 5px 0"}}><span style={{color:i<2?"#4ade80":"rgba(255,255,255,.25)",fontWeight:700}}>{i+1}</span></td>
+              <td style={{padding:5}}><span style={{display:"flex",alignItems:"center",gap:4}}><F n={s.e} sz={14}/><span style={{fontWeight:500}}>{s.e}</span></span></td>
+              <td style={{textAlign:"center",padding:5}}>{s.pj}</td>
+              <td style={{textAlign:"center",padding:5}}>{s.pg}</td>
+              <td style={{textAlign:"center",padding:5}}>{s.pe}</td>
+              <td style={{textAlign:"center",padding:5}}>{s.pp}</td>
+              <td style={{textAlign:"center",padding:5}}>{s.dg>0?"+"+s.dg:s.dg}</td>
+              <td style={{textAlign:"center",padding:5,fontWeight:900}}>{s.pts}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── LOGIN ──────────────────────────────────────────────────────────────
+function Login({onLogin}){
+  const [sel,setSel]=useState(null);
+  const [pin,setPin]=useState("");
+  const [err,setErr]=useState("");
+  const [admPwd,setAdmPwd]=useState("");
+  const [showAdm,setShowAdm]=useState(false);
+
+  const ap=loadApuestas();
+  const total=Object.values(GRUPOS).reduce((s,g)=>s+g.p.length,0);
+
+  const doLogin=()=>{
+    const pins=lsGet("polla_pins")||_PINS;
+    if(String(pins[sel.id])===pin){
+      const raw=lsGet("polla_ap")||{};
+      const all={};Object.entries(raw).forEach(([k,v])=>{all[Number(k)]=v;});
+      onLogin(sel,false,all);
+    } else {setErr("PIN incorrecto ❌");setPin("");}
+  };
+  const doAdm=()=>{
+    const pwd=lsGet("polla_adm")||_ADM;
+    if(admPwd===pwd)onLogin(null,true,null);
+    else setErr("Contraseña incorrecta ❌");
+  };
+
+  if(showAdm) return(
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+      <div style={{...card(),width:"100%",maxWidth:320}}>
+        <p style={{color:"#fbbf24",fontWeight:900,textAlign:"center",marginBottom:14,fontSize:16}}>⚙ Admin</p>
+        <input type="password" placeholder="Contraseña" value={admPwd} onChange={e=>setAdmPwd(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doAdm()}
+          style={{width:"100%",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.2)",borderRadius:10,padding:"8px 12px",color:"white",fontSize:14,outline:"none",marginBottom:10}}/>
+        {err&&<p style={{color:"#f87171",fontSize:11,textAlign:"center",marginBottom:8}}>{err}</p>}
+        <button onClick={doAdm} style={{...btn("rgba(245,158,11,.25)","#fde047"),marginBottom:8}}>Entrar</button>
+        <button onClick={()=>{setShowAdm(false);setErr("");}} style={{...btn("transparent","rgba(255,255,255,.3)"),...{fontSize:12}}}>← Volver</button>
+      </div>
+    </div>
+  );
+
+  if(sel) return(
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+      <div style={{...card(),width:"100%",maxWidth:320}}>
+        <div style={{textAlign:"center",marginBottom:14}}>
+          <p style={BB({color:"white",fontSize:22})}>{sel.apodo}</p>
+          <p style={{color:"rgba(255,255,255,.4)",fontSize:13}}>{sel.nombre}</p>
+        </div>
+        <p style={{color:"rgba(255,255,255,.5)",fontSize:11,textAlign:"center",marginBottom:12}}>PIN de 4 dígitos</p>
+        <div style={{display:"flex",gap:8,justifyContent:"center",marginBottom:14}}>
+          {[0,1,2,3].map(i=>(
+            <div key={i} style={{width:44,height:44,display:"flex",alignItems:"center",justifyContent:"center",borderRadius:10,
+              border:`1px solid ${pin.length>i?"rgba(255,255,255,.5)":"rgba(255,255,255,.1)"}`,
+              background:pin.length>i?"rgba(255,255,255,.2)":"rgba(255,255,255,.05)",
+              fontSize:20,color:pin.length>i?"white":"transparent"}}>●</div>
+          ))}
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:10}}>
+          {[1,2,3,4,5,6,7,8,9,"←",0,"✓"].map(k=>(
+            <button key={k} onClick={()=>{
+              if(k==="←"){setPin(p=>p.slice(0,-1));setErr("");}
+              else if(k==="✓")doLogin();
+              else if(pin.length<4)setPin(p=>p+String(k));
+            }} style={{height:50,borderRadius:12,fontSize:20,fontWeight:700,cursor:"pointer",
+              border:`1px solid ${k==="✓"?"rgba(16,185,129,.4)":k==="←"?"rgba(239,68,68,.3)":"rgba(255,255,255,.12)"}`,
+              background:k==="✓"?"rgba(16,185,129,.2)":k==="←"?"rgba(239,68,68,.1)":"rgba(255,255,255,.06)",
+              color:k==="✓"?"#6ee7b7":k==="←"?"#f87171":"white"}}>
+              {k}
+            </button>
+          ))}
+        </div>
+        {err&&<p style={{color:"#f87171",fontSize:12,textAlign:"center",marginBottom:8}}>{err}</p>}
+        <button onClick={()=>{setSel(null);setPin("");setErr("");}} style={{...btn("transparent","rgba(255,255,255,.3)"),...{fontSize:12}}}>← Volver</button>
+        <p style={{color:"rgba(255,255,255,.2)",fontSize:10,textAlign:"center",marginTop:8}}>💡 PIN lo tiene Stuart</p>
+      </div>
+    </div>
+  );
+
+  return(
+    <div style={{minHeight:"100vh",padding:"32px 16px",display:"flex",flexDirection:"column",alignItems:"center",gap:20}}>
+      <div style={{textAlign:"center"}}>
+        <div style={{fontSize:44,marginBottom:10}}>⚽</div>
+        <h1 style={BB({fontSize:34,color:"white",letterSpacing:1,marginBottom:4})}>LA POLLA MUNDIALERA</h1>
+        <p style={{color:"rgba(255,255,255,.5)",fontSize:11,textTransform:"uppercase",letterSpacing:2,marginBottom:12}}>FIFA World Cup 2026</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:6,justifyContent:"center"}}>
+          <span style={pill("rgba(234,179,8,.15)","#fde047","rgba(234,179,8,.3)")}>Pozo: ${POZO.toLocaleString("es-CL")}</span>
+          <span style={pill("rgba(16,185,129,.15)","#6ee7b7","rgba(16,185,129,.3)")}>1° ${(POZO*.75).toLocaleString("es-CL")}</span>
+          <span style={pill("rgba(59,130,246,.15)","#93c5fd","rgba(59,130,246,.3)")}>2° ${(POZO*.15).toLocaleString("es-CL")}</span>
+          <span style={pill("rgba(239,68,68,.15)","#fca5a5","rgba(239,68,68,.3)")}>3° ${(POZO*.10).toLocaleString("es-CL")}</span>
+        </div>
+      </div>
+      <div style={{width:"100%",maxWidth:340}}>
+        <p style={{color:"rgba(255,255,255,.4)",fontSize:11,textAlign:"center",marginBottom:10}}>Selecciona quién eres</p>
+        {PARTS.map(p=>{
+          const pa=ap[p.id]||{};
+          const apost=Object.values(pa.p||{}).filter(a=>a.L!==""&&a.V!=="").length;
+          const pct=Math.round((apost/total)*100);
+          const done=pct===100;
+          const hasCamp=!!pa.c;
+          return(
+            <button key={p.id} onClick={()=>{setSel(p);setPin("");setErr("");}}
+              style={{width:"100%",display:"flex",flexDirection:"column",gap:5,padding:"10px 14px",borderRadius:12,
+                background:"rgba(255,255,255,.05)",
+                border:`1px solid ${done&&hasCamp?"rgba(16,185,129,.35)":"rgba(255,255,255,.1)"}`,
+                color:"white",cursor:"pointer",marginBottom:7,textAlign:"left"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <span style={{fontWeight:700,fontSize:14}}>{p.apodo}</span>
+                <div style={{display:"flex",alignItems:"center",gap:6}}>
+                  {hasCamp&&<span style={{fontSize:11}}>🏆</span>}
+                  <span style={{fontSize:11,fontWeight:700,color:done?"#4ade80":apost>0?"#fbbf24":"rgba(255,255,255,.3)",fontFamily:"monospace"}}>{pct}%</span>
+                  {done&&hasCamp&&<span style={{fontSize:10,background:"rgba(16,185,129,.2)",color:"#4ade80",border:"1px solid rgba(16,185,129,.3)",borderRadius:999,padding:"1px 6px"}}>✓</span>}
+                </div>
+              </div>
+              <div style={{height:3,background:"rgba(255,255,255,.08)",borderRadius:999,overflow:"hidden"}}>
+                <div style={{height:"100%",borderRadius:999,transition:"width .4s",
+                  background:done?"#4ade80":apost>0?"#fbbf24":"transparent",width:`${pct}%`}}/>
+              </div>
+            </button>
+          );
+        })}
+        <button onClick={()=>{setShowAdm(true);setErr("");}}
+          style={{...btn("rgba(245,158,11,.1)","#fbbf24"),...{border:"1px solid rgba(245,158,11,.2)",marginTop:4}}}>
+          🔐 Acceso Admin
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── APUESTAS ──────────────────────────────────────────────────────────
+function Apuestas({part,apuestas,onSave,resultados,onLogout}){
+  const saved=apuestas[part.id]||{};
+  const [ap,setAp]=useState({p:{...saved.p||{}},c:saved.c||""});
+  const [tab,setTab]=useState("grupos");
+  const [expG,setExpG]=useState("A");
+  const [modal,setModal]=useState(null);
+  const [copiado,setCopiado]=useState(false);
+
+  const setPart=(id,side,val)=>{
+    const nb={...ap,p:{...ap.p,[id]:{...ap.p[id],[side]:val===""?"":parseInt(val)||0}}};
+    setAp(nb);
+    onSave(part.id,nb);
+  };
+  const setCamp=(e)=>{const nb={...ap,c:e};setAp(nb);onSave(part.id,nb);};
+
+  const exportar=()=>{
+    const txt=JSON.stringify({participanteId:part.id,apodo:part.apodo,nombre:part.nombre,apuestas:ap,fecha:new Date().toLocaleString("es-CL")});
+    const ta=document.createElement("textarea");
+    ta.value=txt;ta.style.cssText="position:fixed;top:-9999px;left:-9999px;opacity:0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+    setCopiado(true);setTimeout(()=>setCopiado(false),4000);
+  };
+
+  const getPts=(pid)=>{
+    const r=resultados.p?.[pid];const a=ap.p[pid];
+    if(!r||r.L===""||r.V==="")return null;
+    return puntosPartido(a,r);
+  };
+
+  const tabStyle=(id)=>({padding:"4px 12px",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",border:"none",
+    background:tab===id?"white":"transparent",color:tab===id?"#020617":"rgba(255,255,255,.5)"});
+
+  return(
+    <div style={{minHeight:"100vh",paddingBottom:80}}>
+      {modal&&<CountryModal n={modal} onClose={()=>setModal(null)}/>}
+      <div style={{position:"sticky",top:0,zIndex:10,background:"rgba(2,6,23,.96)",borderBottom:"1px solid rgba(255,255,255,.1)",padding:"10px 14px"}}>
+        <div style={{maxWidth:640,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+          <span style={BB({fontSize:18,color:"white"})}>{part.apodo} <span style={{color:"rgba(255,255,255,.4)",fontSize:11,fontFamily:"Inter",fontWeight:400}}>{part.nombre}</span></span>
+          <button onClick={exportar} style={{padding:"6px 12px",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer",border:"none",
+            background:copiado?"#10b981":"#3b82f6",color:"white"}}>
+            {copiado?"✓ Copiado! → WhatsApp":"📋 Copiar apuestas"}
+          </button>
+        </div>
+        {copiado&&<div style={{background:"rgba(59,130,246,.15)",border:"1px solid rgba(59,130,246,.3)",borderRadius:8,padding:"5px 10px",fontSize:11,color:"#93c5fd",marginBottom:6,maxWidth:640,margin:"0 auto 6px"}}>
+          Pega ese texto en WhatsApp y mándaselo a Stuart 📲
+        </div>}
+        <div style={{maxWidth:640,margin:"0 auto",display:"flex",gap:5}}>
+          <button style={tabStyle("grupos")} onClick={()=>setTab("grupos")}>⚽ Grupos</button>
+          <button style={tabStyle("clasif")} onClick={()=>setTab("clasif")}>🎯 32vos</button>
+          <button style={tabStyle("camp")} onClick={()=>setTab("camp")}>🏆 Campeón</button>
+        </div>
+      </div>
+
+      <div style={{maxWidth:640,margin:"0 auto",padding:"12px 14px 0"}}>
+
+        {tab==="grupos"&&(
+          <div>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
+              <span style={pill("rgba(16,185,129,.2)","#6ee7b7","rgba(16,185,129,.3)")}>Exacto: {PTS.exacto}pts</span>
+              <span style={pill("rgba(59,130,246,.2)","#93c5fd","rgba(59,130,246,.3)")}>Ganador/Empate: {PTS.ganador}pts</span>
+              <span style={{color:"rgba(255,255,255,.3)",fontSize:11,alignSelf:"center"}}>Toca un equipo para su ficha</span>
+            </div>
+            {Object.entries(GRUPOS).map(([g,data])=>(
+              <div key={g} style={{...card({padding:0}),marginBottom:10,overflow:"hidden"}}>
+                <button onClick={()=>setExpG(expG===g?null:g)}
+                  style={{width:"100%",padding:"10px 14px",background:"rgba(255,255,255,.04)",border:"none",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8}}>
+                    <span style={{fontWeight:900,color:"rgba(255,255,255,.55)",fontSize:11,textTransform:"uppercase",letterSpacing:2}}>Grupo {g}</span>
+                    <span>{data.e.map(e=><F key={e} n={e} sz={14}/>)}</span>
+                  </div>
+                  <span style={{color:"rgba(255,255,255,.2)",fontSize:11}}>{expG===g?"▲":"▼"}</span>
+                </button>
+                {expG===g&&(
+                  <div style={{padding:12,borderTop:"1px solid rgba(255,255,255,.05)"}}>
+                    <Tabla gKey={g} rp={resultados.p||{}} ap2={ap.p}/>
+                    <div style={{marginTop:10,display:"flex",flexDirection:"column",gap:7}}>
+                      {data.p.map(pt=>{
+                        const a=ap.p[pt.id]||{};
+                        const r=resultados.p?.[pt.id];
+                        const pts=getPts(pt.id);
+                        const hasR=r&&r.L!=="";
+                        return(
+                          <div key={pt.id} style={{borderRadius:10,border:`1px solid ${hasR?"rgba(255,255,255,.18)":"rgba(255,255,255,.07)"}`,padding:9,background:hasR?"rgba(255,255,255,.04)":"transparent"}}>
+                            <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+                              <span style={{color:"rgba(255,255,255,.25)",fontSize:10}}>{pt.f} · {pt.h} Chile</span>
+                              {pts!==null&&<span style={{fontSize:10,fontWeight:700,padding:"1px 7px",borderRadius:999,
+                                background:pts===PTS.exacto?"rgba(234,179,8,.2)":pts>0?"rgba(16,185,129,.2)":"rgba(239,68,68,.1)",
+                                color:pts===PTS.exacto?"#fde047":pts>0?"#6ee7b7":"#f87171"}}>{pts>0?"+"+pts+"pts":"0pts"}</span>}
+                            </div>
+                            <div style={{display:"flex",alignItems:"center",gap:7}}>
+                              <button onClick={()=>setModal(pt.L)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"flex-end",gap:5,background:"none",border:"none",cursor:"pointer",color:"white",fontSize:12,fontWeight:500}}>
+                                {pt.L}<F n={pt.L} sz={18}/>
+                              </button>
+                              <div style={{display:"flex",alignItems:"center",gap:3,flexShrink:0}}>
+                                <input type="number" min="0" max="20" value={a.L??""} onChange={e=>setPart(pt.id,"L",e.target.value)}
+                                  style={{width:38,textAlign:"center",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.2)",borderRadius:7,color:"white",padding:"6px 0",fontSize:13,outline:"none"}}/>
+                                <span style={{color:"rgba(255,255,255,.25)",fontSize:11,fontWeight:700}}>-</span>
+                                <input type="number" min="0" max="20" value={a.V??""} onChange={e=>setPart(pt.id,"V",e.target.value)}
+                                  style={{width:38,textAlign:"center",background:"rgba(255,255,255,.1)",border:"1px solid rgba(255,255,255,.2)",borderRadius:7,color:"white",padding:"6px 0",fontSize:13,outline:"none"}}/>
+                              </div>
+                              <button onClick={()=>setModal(pt.V)} style={{flex:1,display:"flex",alignItems:"center",gap:5,background:"none",border:"none",cursor:"pointer",color:"white",fontSize:12,fontWeight:500}}>
+                                <F n={pt.V} sz={18}/>{pt.V}
+                              </button>
+                            </div>
+                            {hasR&&<p style={{textAlign:"center",marginTop:5,color:"rgba(255,255,255,.4)",fontSize:10}}>Real: <b style={{color:"rgba(255,255,255,.7)"}}>{r.L}-{r.V}</b></p>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab==="clasif"&&(
+          <div>
+            <div style={{...card({padding:10}),marginBottom:10,fontSize:12,color:"rgba(255,255,255,.5)",lineHeight:1.6}}>
+              Los clasificados se calculan <b style={{color:"white"}}>automáticamente</b>: top 2 de cada grupo + 8 mejores terceros = 32. <span style={{color:"#6ee7b7"}}>{PTS.clasificado}pts por cada acierto.</span>
+            </div>
+            {Object.entries(GRUPOS).map(([g,data])=>{
+              const hayR=data.p.some(pt=>{const r=resultados.p[pt.id];return r&&r.L!=="";});
+              const st=standings(g,hayR?resultados.p:ap.p);
+              return(
+                <div key={g} style={{...card(),marginBottom:8}}>
+                  <p style={{color:"rgba(255,255,255,.4)",fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>Grupo {g}{!hayR&&<span style={{color:"rgba(255,255,255,.2)",fontWeight:400,letterSpacing:0,textTransform:"none"}}> · proyección ★</span>}</p>
+                  {st.map((s,i)=>(
+                    <div key={s.e} style={{display:"flex",alignItems:"center",gap:7,padding:"5px 7px",borderRadius:7,marginBottom:3,
+                      background:i<2?"rgba(16,185,129,.08)":"transparent",
+                      border:i<2?"1px solid rgba(16,185,129,.15)":"1px solid transparent",opacity:i<2?1:.4}}>
+                      <span style={{fontSize:11,fontWeight:700,width:14,color:i<2?"#4ade80":"rgba(255,255,255,.3)"}}>{i+1}</span>
+                      <F n={s.e} sz={15}/><span style={{flex:1,fontSize:12,fontWeight:500,color:i<2?"white":"rgba(255,255,255,.5)"}}>{s.e}</span>
+                      {i<2&&<span style={{fontSize:10,color:"rgba(74,222,128,.7)"}}>✓</span>}
+                      <span style={{fontSize:10,color:"rgba(255,255,255,.3)",fontFamily:"monospace"}}>{s.pts}pts</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {tab==="camp"&&(
+          <div>
+            <p style={{color:"rgba(255,255,255,.4)",fontSize:12,marginBottom:10}}>Elige al campeón del mundo. <span style={{color:"#fbbf24"}}>{PTS.campeon}pts</span></p>
+            {Object.entries(GRUPOS).map(([g,data])=>(
+              <div key={g} style={{...card(),marginBottom:8}}>
+                <p style={{color:"rgba(255,255,255,.35)",fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:2,marginBottom:8}}>Grupo {g}</p>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+                  {data.e.map(e=>(
+                    <button key={e} onClick={()=>setCamp(e)} style={{display:"flex",alignItems:"center",gap:7,padding:"8px 10px",borderRadius:10,
+                      border:`1px solid ${ap.c===e?"rgba(234,179,8,.4)":"rgba(255,255,255,.1)"}`,
+                      background:ap.c===e?"rgba(234,179,8,.15)":"rgba(255,255,255,.04)",
+                      color:ap.c===e?"#fde068":"rgba(255,255,255,.6)",cursor:"pointer",fontSize:12,fontWeight:500}}>
+                      <F n={e} sz={16}/><span style={{flex:1,textAlign:"left"}}>{e}</span>{ap.c===e&&<span>⭐</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {ap.c&&(
+              <div style={{...card({padding:20}),textAlign:"center",background:"rgba(234,179,8,.08)",border:"1px solid rgba(234,179,8,.2)"}}>
+                <div style={{fontSize:50}}>{PAISES[ap.c]?.f}</div>
+                <p style={BB({fontSize:22,color:"#fde047",marginTop:6})}>{ap.c} 🏆</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── RANKING ───────────────────────────────────────────────────────────
+function Ranking({apuestas,resultados}){
+  const rk=ranking(apuestas,resultados);
+  const max=rk[0]?.pts||1;
+  const medalC=(i)=>i===0?"#fbbf24":i===1?"#9ca3af":i===2?"#cd7c3a":"rgba(255,255,255,.25)";
+  return(
+    <div style={{minHeight:"100vh",paddingBottom:80}}>
+      <div style={{padding:"20px 14px 14px",maxWidth:640,margin:"0 auto"}}>
+        <h2 style={BB({fontSize:30,color:"white",marginBottom:8})}>Tabla de Posiciones</h2>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          <span style={pill("rgba(234,179,8,.15)","#fde047","rgba(234,179,8,.3)")}>Pozo: ${POZO.toLocaleString("es-CL")}</span>
+          <span style={pill("rgba(16,185,129,.15)","#6ee7b7","rgba(16,185,129,.3)")}>1° ${(POZO*.75).toLocaleString("es-CL")}</span>
+          <span style={pill("rgba(59,130,246,.15)","#93c5fd","rgba(59,130,246,.3)")}>2° ${(POZO*.15).toLocaleString("es-CL")}</span>
+          <span style={pill("rgba(239,68,68,.15)","#fca5a5","rgba(239,68,68,.3)")}>3° ${(POZO*.10).toLocaleString("es-CL")}</span>
+        </div>
+      </div>
+      <div style={{maxWidth:640,margin:"0 auto",padding:"0 14px"}}>
+        {rk.map((p,i)=>(
+          <div key={p.id} style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px",borderRadius:14,marginBottom:7,
+            border:`1px solid ${medalC(i)}33`,
+            background:i===0?"rgba(251,191,36,.07)":i===1?"rgba(156,163,175,.07)":i===2?"rgba(180,83,9,.07)":"rgba(255,255,255,.02)"}}>
+            <div style={{width:26,textAlign:"center",fontSize:i<3?20:13,color:i<3?medalC(i):"rgba(255,255,255,.3)"}}>
+              {i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}
+            </div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:7}}>
+                <span style={{fontWeight:700,color:"white"}}>{p.apodo}</span>
+                <span style={{color:"rgba(255,255,255,.35)",fontSize:12}}>{p.nombre}</span>
+              </div>
+              <div style={{marginTop:5,height:5,background:"rgba(255,255,255,.1)",borderRadius:999,overflow:"hidden"}}>
+                <div style={{height:"100%",borderRadius:999,background:medalC(i),width:`${(p.pts/max)*100}%`,transition:"width .7s"}}/>
+              </div>
+            </div>
+            <span style={BB({fontSize:22,color:"white"})}>{p.pts}</span>
+            <span style={{color:"rgba(255,255,255,.3)",fontSize:11}}>pts</span>
+          </div>
+        ))}
+        <div style={{...card(),display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,fontSize:12,marginTop:6}}>
+          {[["⚽ Resultado exacto",PTS.exacto],["✅ Ganador/empate",PTS.ganador],["🔼 Clasificado 32vos",PTS.clasificado],["🏆 Campeón",PTS.campeon]].map(([l,v])=>(
+            <React.Fragment key={l}><span style={{color:"rgba(255,255,255,.4)"}}>{l}</span><span style={{color:"white",fontWeight:600}}>{v} pts</span></React.Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── RONDA 32 ──────────────────────────────────────────────────────────
+function Ronda32({resultados,apuestas}){
+  const [modal,setModal]=useState(null);
+  const st=allStandings(resultados.p||{});
+  const mt=mejoresTerceros(st);
+  const gDatos=Object.keys(GRUPOS).filter(g=>st[g]?.[0]?.pj>0);
+  const gComp=Object.keys(GRUPOS).filter(g=>st[g]?.every(s=>s.pj===3));
+  const votos={};
+  Object.values(apuestas).forEach(a=>{clasificadosAuto(a.p||{}).forEach(e=>{votos[e]=(votos[e]||0)+1;});});
+  return(
+    <div style={{minHeight:"100vh",paddingBottom:80}}>
+      {modal&&<CountryModal n={modal} onClose={()=>setModal(null)}/>}
+      <div style={{padding:"20px 14px 10px",maxWidth:640,margin:"0 auto"}}>
+        <h2 style={BB({fontSize:30,color:"white",marginBottom:4})}>Ronda de 32</h2>
+        {gDatos.length===0
+          ?<p style={{color:"rgba(255,255,255,.4)",fontSize:12}}>Se llena automáticamente con los resultados de grupos</p>
+          :<p style={{color:"rgba(74,222,128,.7)",fontSize:12}}>● 1ros/2dos actualizados · {gComp.length}/12 grupos completos</p>}
+        {!gComp.length===12&&gComp.length>0&&<p style={{color:"rgba(255,255,255,.3)",fontSize:11,marginTop:3}}>Los mejores terceros se calculan cuando terminen todos los grupos</p>}
+        {gComp.length===12&&mt.length>0&&<p style={{color:"rgba(251,191,36,.7)",fontSize:11,marginTop:3}}>🏁 Fase completa · 3ros: {mt.map(e=>`${PAISES[e]?.f} ${e}`).join(" · ")}</p>}
+      </div>
+      <div style={{maxWidth:640,margin:"0 auto",padding:"0 14px"}}>
+        {R32.map(m=>{
+          const e1=resolveSlot(m.s1,st,mt),e2=resolveSlot(m.s2,st,mt);
+          const ok1=!!e1,ok2=!!e2;
+          const l1=e1||`${m.s1.t==="1"?"1°":m.s1.t==="2"?"2°":"3°"}${m.s1.g||m.s1.gs}`;
+          const l2=e2||`${m.s2.t==="1"?"1°":m.s2.t==="2"?"2°":"3°"}${m.s2.g||m.s2.gs}`;
+          const v1=votos[e1]||0,v2=votos[e2]||0;
+          return(
+            <div key={m.id} style={{borderRadius:10,border:`1px solid ${ok1&&ok2?"rgba(255,255,255,.1)":"rgba(255,255,255,.05)"}`,
+              background:ok1&&ok2?"rgba(255,255,255,.04)":"rgba(255,255,255,.01)",padding:10,marginBottom:7}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:7}}>
+                <span style={{color:"rgba(255,255,255,.25)",fontSize:10}}>{m.f} · {m.h} Chile</span>
+                <span style={{color:"rgba(255,255,255,.2)",fontSize:10,fontFamily:"monospace"}}>{m.id}</span>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:7}}>
+                <button onClick={()=>e1&&setModal(e1)} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"flex-end",background:"none",border:"none",cursor:e1?"pointer":"default",gap:2}}>
+                  <span style={{fontSize:12,fontWeight:600,color:ok1?"white":"rgba(255,255,255,.3)"}}>{e1&&PAISES[e1]?.f+" "}{l1}</span>
+                  {v1>0&&<span style={{fontSize:10,color:"rgba(251,191,36,.6)"}}>{v1} voto{v1!==1?"s":""}</span>}
+                </button>
+                <span style={{color:"rgba(255,255,255,.25)",fontSize:11,fontWeight:700,flexShrink:0}}>vs</span>
+                <button onClick={()=>e2&&setModal(e2)} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"flex-start",background:"none",border:"none",cursor:e2?"pointer":"default",gap:2}}>
+                  <span style={{fontSize:12,fontWeight:600,color:ok2?"white":"rgba(255,255,255,.3)"}}>{e2&&PAISES[e2]?.f+" "}{l2}</span>
+                  {v2>0&&<span style={{fontSize:10,color:"rgba(251,191,36,.6)"}}>{v2} voto{v2!==1?"s":""}</span>}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────
+function Admin({apuestas,resultados,onSaveRes,onImport,onLogout}){
+  const [rp,setRp]=useState({...resultados.p||{}});
+  const [camp,setCamp]=useState(resultados.c||"");
+  const [saved,setSaved]=useState(false);
+  const [tab,setTab]=useState("imp");
+  const [expG,setExpG]=useState("A");
+  const [txt,setTxt]=useState("");
+  const [impStatus,setImpStatus]=useState("");
+  const [pinsE,setPinsE]=useState(()=>lsGet("polla_pins")||_PINS);
+  const [admE,setAdmE]=useState(()=>lsGet("polla_adm")||_ADM);
+  const [clSaved,setClSaved]=useState(false);
+
+  const setScore=(id,side,val)=>setRp(prev=>({...prev,[id]:{...prev[id],[side]:val===""?"":parseInt(val)||0}}));
+  const guardar=()=>{onSaveRes({p:rp,c:camp});setSaved(true);setTimeout(()=>setSaved(false),2500);};
+  const votos=(pid)=>{
+    const c={L:0,E:0,V:0,sin:0};
+    PARTS.forEach(p=>{const a=apuestas[p.id]?.p?.[pid];if(!a||a.L===""||a.V===""){c.sin++;return;}c[a.L>a.V?"L":a.V>a.L?"V":"E"]++;});
+    return c;
+  };
+  const importar=()=>{
+    try{
+      const d=JSON.parse(txt.trim());
+      if(!d.participanteId||!d.apuestas)throw new Error("Formato inválido");
+      const p=PARTS.find(x=>x.id===Number(d.participanteId));
+      if(!p)throw new Error("Participante no encontrado");
+      onImport(p.id,d.apuestas);
+      setImpStatus("✅ Apuestas de "+p.apodo+" guardadas");
+      setTxt("");
+      setTimeout(()=>setImpStatus(""),4000);
+    }catch(e){setImpStatus("❌ "+e.message);}
+  };
+  const guardarClaves=()=>{lsSet("polla_pins",pinsE);lsSet("polla_adm",admE);setClSaved(true);setTimeout(()=>setClSaved(false),2500);};
+
+  const tabBtn=(id,label)=>(
+    <button onClick={()=>setTab(id)} style={{padding:"4px 11px",borderRadius:7,fontSize:11,fontWeight:600,cursor:"pointer",border:"none",
+      background:tab===id?"#f59e0b":"transparent",color:tab===id?"#020617":"rgba(255,255,255,.5)"}}>
+      {label}
+    </button>
+  );
+
+  const total=Object.values(GRUPOS).reduce((s,g)=>s+g.p.length,0);
+
+  return(
+    <div style={{minHeight:"100vh",paddingBottom:100}}>
+      <div style={{position:"sticky",top:0,zIndex:10,background:"rgba(2,6,23,.96)",borderBottom:"1px solid rgba(255,255,255,.1)",padding:"10px 14px"}}>
+        <div style={{maxWidth:640,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:7}}>
+          <span style={{color:"#fbbf24",fontWeight:900,fontSize:15}}>⚙ Admin</span>
+          <button onClick={guardar} style={{padding:"6px 14px",borderRadius:7,fontSize:12,fontWeight:700,cursor:"pointer",border:"none",
+            background:saved?"#10b981":"#f59e0b",color:"#020617"}}>
+            {saved?"✓ Guardado":"Guardar resultados"}
+          </button>
+        </div>
+        <div style={{maxWidth:640,margin:"0 auto",display:"flex",gap:5,flexWrap:"wrap"}}>
+          {tabBtn("imp","📥 Importar")}
+          {tabBtn("part","⚽ Partidos")}
+          {tabBtn("res","📊 Resumen")}
+          {tabBtn("claves","🔑 Claves")}
+        </div>
+      </div>
+
+      <div style={{maxWidth:640,margin:"0 auto",padding:"14px"}}>
+
+        {tab==="imp"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{...card({background:"rgba(59,130,246,.06)",border:"1px solid rgba(59,130,246,.25)"})}}>
+              <p style={{color:"#60a5fa",fontWeight:700,fontSize:14,marginBottom:4}}>📥 Importar apuestas</p>
+              <p style={{color:"rgba(255,255,255,.4)",fontSize:12,marginBottom:10}}>Cuando alguien te mande su texto por WhatsApp, pégalo aquí:</p>
+              <textarea value={txt} onChange={e=>setTxt(e.target.value)} rows={5} placeholder="Pega aquí el texto del jugador..."
+                style={{width:"100%",background:"rgba(255,255,255,.07)",border:"1px solid rgba(255,255,255,.15)",borderRadius:9,padding:"8px 10px",
+                  color:"white",fontSize:12,fontFamily:"monospace",outline:"none",resize:"vertical",boxSizing:"border-box",marginBottom:8}}/>
+              <button onClick={importar} disabled={!txt.trim()}
+                style={{...btn(txt.trim()?"#3b82f6":"rgba(59,130,246,.2)","white"),opacity:txt.trim()?1:.6}}>
+                Importar apuestas
+              </button>
+              {impStatus&&<p style={{marginTop:8,fontSize:12,color:impStatus.startsWith("✅")?"#4ade80":"#f87171",fontWeight:600}}>{impStatus}</p>}
+            </div>
+            <div style={{...card({padding:12,fontSize:12,color:"rgba(255,255,255,.4)",lineHeight:1.7})}}>
+              <b style={{color:"white",display:"block",marginBottom:4}}>¿Cómo funciona?</b>
+              1. Cada jugador abre el HTML, llena sus apuestas<br/>
+              2. Aprieta <b style={{color:"#3b82f6"}}>📋 Copiar apuestas</b><br/>
+              3. Te pega ese texto por WhatsApp<br/>
+              4. Tú lo pegas aquí y aprietas Importar ✓
+            </div>
+          </div>
+        )}
+
+        {tab==="part"&&(
+          <div>
+            <p style={{color:"rgba(255,255,255,.3)",fontSize:12,marginBottom:10}}>Al guardar se actualiza la tabla y Ronda de 32 para todos.</p>
+            {Object.entries(GRUPOS).map(([g,data])=>(
+              <div key={g} style={{...card({padding:0}),marginBottom:10,overflow:"hidden"}}>
+                <button onClick={()=>setExpG(expG===g?null:g)}
+                  style={{width:"100%",padding:"10px 14px",background:"rgba(245,158,11,.07)",border:"none",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <span style={{fontWeight:900,color:"#fbbf24",fontSize:11,textTransform:"uppercase",letterSpacing:2}}>Grupo {g}</span>
+                  <span style={{color:"rgba(255,255,255,.2)",fontSize:11}}>{expG===g?"▲":"▼"}</span>
+                </button>
+                {expG===g&&data.p.map(pt=>{
+                  const a=rp[pt.id]||{};const v=votos(pt.id);
+                  return(
+                    <div key={pt.id} style={{padding:"11px 14px",borderTop:"1px solid rgba(255,255,255,.05)"}}>
+                      <p style={{color:"rgba(255,255,255,.25)",fontSize:10,marginBottom:6}}>{pt.f} · {pt.h}</p>
+                      <div style={{display:"flex",alignItems:"center",gap:7}}>
+                        <span style={{flex:1,textAlign:"right",color:"white",fontSize:12,display:"flex",alignItems:"center",justifyContent:"flex-end",gap:5}}><F n={pt.L} sz={16}/>{pt.L}</span>
+                        <div style={{display:"flex",alignItems:"center",gap:3,flexShrink:0}}>
+                          <input type="number" min="0" max="20" value={a.L??""} onChange={e=>setScore(pt.id,"L",e.target.value)}
+                            style={{width:38,textAlign:"center",background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:7,color:"#fbbf24",padding:"6px 0",fontSize:13,outline:"none"}}/>
+                          <span style={{color:"rgba(255,255,255,.25)",fontSize:11}}>-</span>
+                          <input type="number" min="0" max="20" value={a.V??""} onChange={e=>setScore(pt.id,"V",e.target.value)}
+                            style={{width:38,textAlign:"center",background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:7,color:"#fbbf24",padding:"6px 0",fontSize:13,outline:"none"}}/>
+                        </div>
+                        <span style={{flex:1,color:"white",fontSize:12,display:"flex",alignItems:"center",gap:5}}>{pt.V}<F n={pt.V} sz={16}/></span>
+                      </div>
+                      <div style={{display:"flex",gap:10,justifyContent:"center",marginTop:5,color:"rgba(255,255,255,.3)",fontSize:10}}>
+                        <span>🏠{v.L}</span><span>🤝{v.E}</span><span>✈️{v.V}</span><span style={{color:"rgba(255,255,255,.15)"}}>· {v.sin} sin apostar</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+            <div style={{...card(),marginBottom:10}}>
+              <p style={{color:"#fbbf24",fontWeight:700,fontSize:13,marginBottom:10}}>🏆 Campeón oficial</p>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+                {Object.values(GRUPOS).flatMap(g=>g.e).map(e=>(
+                  <button key={e} onClick={()=>setCamp(e)} style={{display:"flex",alignItems:"center",gap:6,padding:"7px 10px",borderRadius:9,
+                    border:`1px solid ${camp===e?"rgba(234,179,8,.4)":"rgba(255,255,255,.1)"}`,
+                    background:camp===e?"rgba(234,179,8,.15)":"rgba(255,255,255,.04)",
+                    color:camp===e?"#fde068":"rgba(255,255,255,.5)",cursor:"pointer",fontSize:11,fontWeight:500}}>
+                    <F n={e} sz={15}/><span style={{flex:1,textAlign:"left"}}>{e}</span>{camp===e&&<span>⭐</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab==="res"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={card()}>
+              <p style={{color:"#fbbf24",fontWeight:700,fontSize:13,marginBottom:10}}>Estado de apuestas</p>
+              {PARTS.map(p=>{
+                const pa=apuestas[p.id]||{};
+                const ap=Object.values(pa.p||{}).filter(a=>a.L!==""&&a.V!=="").length;
+                const pct=Math.round((ap/total)*100);
+                return(
+                  <div key={p.id} style={{display:"flex",alignItems:"center",gap:10,padding:"7px 0",borderBottom:"1px solid rgba(255,255,255,.05)"}}>
+                    <span style={{color:"white",fontWeight:600,width:56,fontSize:12}}>{p.apodo}</span>
+                    <div style={{flex:1,height:5,background:"rgba(255,255,255,.1)",borderRadius:999,overflow:"hidden"}}>
+                      <div style={{height:"100%",background:"#10b981",borderRadius:999,width:`${pct}%`}}/>
+                    </div>
+                    <span style={{color:"rgba(255,255,255,.3)",fontSize:10,fontFamily:"monospace"}}>{ap}/{total}</span>
+                    <span style={{fontSize:10,color:pa.c?"#fbbf24":"rgba(239,68,68,.4)"}}>{pa.c?`🏆${pa.c}`:"—"}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{...card({background:"rgba(245,158,11,.04)",border:"1px solid rgba(245,158,11,.2)"})}}>
+              <p style={{color:"#fbbf24",fontWeight:700,fontSize:13,marginBottom:6}}>💾 Backup completo</p>
+              <p style={{color:"rgba(255,255,255,.4)",fontSize:11,marginBottom:10}}>Exporta todos los datos. Guárdalo en Drive por si acaso.</p>
+              <button onClick={()=>{
+                const all=lsGet("polla_ap")||{};
+                const res=lsGet("polla_res")||{};
+                const blob=new Blob([JSON.stringify({v:2,fecha:new Date().toISOString(),ap:all,res},null,2)],{type:"application/json"});
+                const url=URL.createObjectURL(blob);
+                const a=document.createElement("a");a.href=url;a.download=`polla-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);
+              }} style={btn("rgba(245,158,11,.2)","#fde047",{marginBottom:8})}>⬇ Exportar backup JSON</button>
+              <p style={{color:"rgba(255,255,255,.3)",fontSize:11,marginBottom:6}}>Restaurar desde backup:</p>
+              <label style={{display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(255,255,255,.05)",border:"1px dashed rgba(255,255,255,.2)",borderRadius:9,padding:"9px 0",color:"rgba(255,255,255,.4)",fontSize:12,cursor:"pointer"}}>
+                ⬆ Importar backup JSON
+                <input type="file" accept=".json" style={{display:"none"}} onChange={e=>{
+                  const file=e.target.files[0];if(!file)return;
+                  const r=new FileReader();
+                  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.ap)lsSet("polla_ap",d.ap);if(d.res)lsSet("polla_res",d.res);alert("✅ Restaurado. Recarga la página.");}catch(err){alert("❌ "+err.message);}};
+                  r.readAsText(file);
+                }}/>
+              </label>
+            </div>
+          </div>
+        )}
+
+        {tab==="claves"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            <div style={{...card({padding:10}),fontSize:12,color:"rgba(255,255,255,.5)",lineHeight:1.6}}>
+              Define los PINs aquí. <b style={{color:"white"}}>No aparecen en el código fuente</b> — solo se guardan en este dispositivo.
+            </div>
+            <div style={card()}>
+              <p style={{color:"#fbbf24",fontWeight:700,fontSize:13,marginBottom:10}}>🔑 PIN de cada jugador</p>
+              {PARTS.map(p=>(
+                <div key={p.id} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0",borderBottom:"1px solid rgba(255,255,255,.05)"}}>
+                  <span style={{color:"white",fontWeight:600,width:56,fontSize:12}}>{p.apodo}</span>
+                  <span style={{color:"rgba(255,255,255,.35)",fontSize:11,flex:1}}>{p.nombre}</span>
+                  <input type="text" maxLength={4} value={pinsE[p.id]||""} onChange={e=>setPinsE(prev=>({...prev,[p.id]:e.target.value.replace(/\D/g,"").slice(0,4)}))}
+                    style={{width:56,textAlign:"center",background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:7,color:"#fbbf24",padding:"5px 0",fontSize:14,fontWeight:700,fontFamily:"monospace",outline:"none",letterSpacing:3}}/>
+                </div>
+              ))}
+            </div>
+            <div style={card()}>
+              <p style={{color:"#fbbf24",fontWeight:700,fontSize:13,marginBottom:8}}>🔐 Contraseña admin</p>
+              <input type="text" value={admE} onChange={e=>setAdmE(e.target.value)}
+                style={{width:"100%",background:"rgba(245,158,11,.1)",border:"1px solid rgba(245,158,11,.3)",borderRadius:8,color:"#fbbf24",padding:"8px 12px",fontSize:13,outline:"none",boxSizing:"border-box"}}/>
+            </div>
+            <button onClick={guardarClaves} style={btn(clSaved?"#10b981":"#f59e0b","#020617")}>
+              {clSaved?"✓ Claves guardadas":"Guardar claves"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── APP ───────────────────────────────────────────────────────────────
+function App(){
+  const [view,setView]=useState("login");
+  const [part,setPart]=useState(null);
+  const [isAdm,setIsAdm]=useState(false);
+  const [apuestas,setApuestas]=useState({});
+  const [resultados,setResultados]=useState({p:{},c:""});
+
+  useEffect(()=>{
+    setApuestas(loadApuestas());
+    const r=lsGet("polla_res");
+    if(r)setResultados(r);
+  },[]);
+
+  const onLogin=(p,admin,apLoaded)=>{
+    if(admin){setIsAdm(true);setPart(null);setView("admin");}
+    else{
+      if(apLoaded)setApuestas(apLoaded);
+      setPart(p);setIsAdm(false);setView("ap");
+    }
+  };
+  const onSave=(id,datos)=>{
+    const updated=saveApuesta(id,datos);
+    setApuestas({...updated});
+  };
+  const onSaveRes=(r)=>{lsSet("polla_res",r);setResultados(r);};
+  const onImport=(id,datos)=>{
+    const updated=saveApuesta(id,datos);
+    setApuestas({...updated});
+  };
+  const onLogout=()=>{setPart(null);setIsAdm(false);setView("login");};
+
+  const navBtn=(id,label)=>(
+    <button onClick={()=>setView(id)} style={{flex:1,padding:"11px 0",fontSize:11,fontWeight:view===id?700:500,background:"none",border:"none",cursor:"pointer",color:view===id?"white":"rgba(255,255,255,.4)"}}>
+      {label}
+    </button>
+  );
+
+  return(
+    <div style={{minHeight:"100vh",background:"#020617",color:"white"}}>
+      {view!=="login"&&(
+        <div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:50,background:"rgba(2,6,23,.96)",borderTop:"1px solid rgba(255,255,255,.1)"}}>
+          <div style={{display:"flex",maxWidth:640,margin:"0 auto"}}>
+            <button onClick={onLogout} style={{padding:"11px 12px",fontSize:14,background:"none",border:"none",borderRight:"1px solid rgba(255,255,255,.1)",cursor:"pointer",color:"rgba(255,255,255,.4)"}}>👤</button>
+            {navBtn("rk","🏆 Ranking")}
+            {part&&navBtn("ap","⚽ Apostar")}
+            {navBtn("r32","🗓 32vos")}
+            {isAdm&&navBtn("admin","⚙ Admin")}
+          </div>
+        </div>
+      )}
+      {view==="login"&&<Login onLogin={onLogin}/>}
+      {view==="ap"&&part&&<Apuestas part={part} apuestas={apuestas} onSave={onSave} resultados={resultados} onLogout={onLogout}/>}
+      {view==="rk"&&<Ranking apuestas={apuestas} resultados={resultados}/>}
+      {view==="r32"&&<Ronda32 resultados={resultados} apuestas={apuestas}/>}
+      {view==="admin"&&isAdm&&<Admin apuestas={apuestas} resultados={resultados} onSaveRes={onSaveRes} onImport={onImport} onLogout={onLogout}/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
